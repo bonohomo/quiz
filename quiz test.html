@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест на профориентацию</title>
+    <script type="text/javascript" src="https://raw.githubusercontent.com/basiluur22-cyber/quiz/refs/heads/main/quiz.js"
+        charset="UTF-8"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #1a0a3a 0%, #2d1b4e 100%);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+        }
+
+        /* ==================== SCREEN 1: INTRO ==================== */
+        .screen {
+            display: none;
+            animation: fadeIn 0.4s ease-in;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .intro-screen {
+            text-align: center;
+            padding: 60px 40px;
+        }
+
+        .intro-screen h1 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .intro-screen .subtitle {
+            font-size: 16px;
+            color: #b0a5d9;
+            margin-bottom: 40px;
+            line-height: 1.6;
+        }
+
+        .intro-screen .description {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 40px;
+            font-size: 14px;
+            line-height: 1.8;
+            color: #d4d4d4;
+            text-align: left;
+        }
+
+        .intro-screen .description p {
+            margin-bottom: 15px;
+        }
+
+        .intro-screen .description p:last-child {
+            margin-bottom: 0;
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);
+            color: white;
+            border: none;
+            padding: 15px 50px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-start:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(124, 58, 237, 0.4);
+        }
+
+        .small-p {
+            font-size: 12px;
+        }
+
+        /* ==================== SCREEN 2: QUIZ ==================== */
+        .quiz-screen {
+            padding: 40px;
+        }
+
+        .progress-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            margin-bottom: 50px;
+            flex-wrap: wrap;
+        }
+
+        .progress-btn {
+            width: 32px;
+            height: 32px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            background: transparent;
+            border-radius: 50%;
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 10px;
+            font-weight: 600;
+            cursor: not-allowed;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .progress-btn.completed {
+            background: rgba(124, 58, 237, 0.5);
+            border-color: #7c3aed;
+            color: white;
+        }
+
+        .progress-btn.current {
+            background: #7c3aed;
+            border-color: #7c3aed;
+            color: white;
+            font-weight: 700;
+            box-shadow: 0 0 15px rgba(124, 58, 237, 0.6);
+        }
+
+        .question-block {
+            margin-bottom: 40px;
+        }
+
+        .question-text {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        .likert-scale {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .answer-btn {
+            width: 60px;
+            height: 60px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            background: transparent;
+            border-radius: 50%;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .answer-btn:hover {
+            border-color: #7c3aed;
+            color: #7c3aed;
+            transform: scale(1.1);
+        }
+
+        .answer-btn.active {
+            background: #7c3aed;
+            border-color: #7c3aed;
+            color: white;
+            box-shadow: 0 0 20px rgba(124, 58, 237, 0.5);
+        }
+
+        .likert-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #b0a5d9;
+            margin-top: 15px;
+        }
+
+        /* ==================== INPUT FIELDS FOR CONTACT DATA ==================== */
+        .input-field {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .input-field input {
+            padding: 12px 16px;
+            font-size: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            width: 100%;
+            max-width: 400px;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+
+        .input-field input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .input-field input:focus {
+            outline: none;
+            border-color: #7c3aed;
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 15px rgba(124, 58, 237, 0.3);
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 50px;
+            gap: 20px;
+        }
+
+        .nav-btn {
+            width: 50px;
+            height: 50px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            background: transparent;
+            color: rgba(255, 255, 255, 0.6);
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            transition: all 0.2s ease;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            border-color: #7c3aed;
+            color: #7c3aed;
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .question-counter {
+            text-align: center;
+            font-size: 14px;
+            color: #b0a5d9;
+            min-width: 80px;
+        }
+
+        /* ==================== SCREEN 3: RESULTS ==================== */
+        .results-screen {
+            padding: 40px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .results-title {
+            text-align: center;
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+        }
+
+        .result-card {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border-left: 4px solid #7c3aed;
+            line-height: 1.8;
+        }
+
+        .result-card.validation {
+            margin-top: 20px;
+            background: rgba(255, 193, 7, 0.1);
+            border-left-color: #ffc107;
+        }
+
+        .result-card h3 {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #7c3aed;
+        }
+
+        .result-card a {
+            text-decoration: underline;
+            color: #7c3aed;
+        }
+
+        .result-card.validation h3 {
+            color: #ffc107;
+        }
+
+        .result-skills h3 {
+            text-align: center;
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+        }
+
+        .result-card p {
+            font-size: 14px;
+            color: #d4d4d4;
+            margin-bottom: 10px;
+        }
+
+        .result-card p:last-child {
+            margin-bottom: 0;
+        }
+
+        .scores-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .score-item {
+            background: rgba(124, 58, 237, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid rgba(124, 58, 237, 0.3);
+        }
+
+        .score-label {
+            font-size: 11px;
+            color: #b0a5d9;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            font-weight: 600;
+            word-break: break-word;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            hyphens: auto;
+            line-height: 1.2;
+            font-size: 11px;
+            padding: 4px;
+        }
+
+        .score-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #7c3aed;
+        }
+
+        .btn-restart {
+            display: inline-block;
+            background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%);
+            color: white;
+            border: none;
+            padding: 15px 50px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .btn-restart:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(124, 58, 237, 0.4);
+        }
+
+        .loading-message {
+            text-align: center;
+            font-size: 16px;
+            color: #b0a5d9;
+            margin-top: 20px;
+        }
+
+        /* ==================== RESPONSIVE ==================== */
+        @media (max-width: 768px) {
+            .quiz-screen {
+                padding: 20px;
+            }
+
+            .progress-bar {
+                margin-bottom: 30px;
+            }
+
+            .progress-btn {
+                width: 28px;
+                height: 28px;
+                font-size: 9px;
+            }
+
+            .question-text {
+                font-size: 16px;
+                margin-bottom: 20px;
+            }
+
+            .answer-btn {
+                width: 50px;
+                height: 50px;
+                font-size: 14px;
+            }
+
+            .likert-scale {
+                gap: 8px;
+            }
+
+            .input-field input {
+                max-width: 100%;
+            }
+
+            .scores-grid {
+                grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+            }
+
+            .intro-screen {
+                padding: 40px 20px;
+            }
+
+            .intro-screen h1 {
+                font-size: 24px;
+            }
+
+            .results-screen {
+                padding: 20px;
+            }
+
+            .results-title {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- SCREEN 1: INTRO -->
+        <div class="screen intro-screen active">
+            <h1>Тест на профориентацию</h1>
+            <p class="subtitle">Пройди тест и определись с будущей профессией</p>
+
+            <div class="description">
+                <p>Привет! Готовься сделать первый стратегический шаг в своей IT-карьере. Этот тест помогает тебе не
+                    просто выбрать направление, а найти ту область (от Data Science до Web-разработки), где твой
+                    потенциал принесет максимальный результат.</p>
+                <p>Ответь на 51 вопрос честно. Здесь нет правильных ответов — только твои реальные предпочтения, которые
+                    приведут тебя к успешному трудоустройству.</p>
+                <p class="small-p">Нажимая на кнопку "Начать", я соглашаюсь на&nbsp;<a
+                        href="https://msk.top-academy.ru/static/doc/privacy.pdf" target="_blank"
+                        rel="noreferrer noopener">обработку персональных данных</a></p>
+            </div>
+
+            <button class="btn-start" onclick="startQuiz()">Начать</button>
+        </div>
+
+        <!-- SCREEN 2: QUIZ -->
+        <div class="screen quiz-screen">
+            <div class="progress-bar" id="progressBar"></div>
+
+            <div class="question-block">
+                <div class="question-text" id="questionText"></div>
+                <div id="questionContent"></div>
+                <div class="likert-labels" id="likertLabels" style="display:none;">
+                    <span>Совсем не про меня</span>
+                    <span>Это точно про меня</span>
+                </div>
+            </div>
+
+            <div class="navigation">
+                <button class="nav-btn" id="prevBtn" onclick="previousQuestion()" disabled>‹</button>
+                <div class="question-counter">
+                    <span id="currentQuestion">1</span> / <span id="totalQuestions">51</span>
+                </div>
+                <button class="nav-btn" id="nextBtn" onclick="nextQuestion()" disabled>›</button>
+            </div>
+        </div>
+
+        <!-- SCREEN 3: RESULTS -->
+        <div class="screen results-screen" id="resultsScreen">
+            <div class="results-title">&#x1F3AF; Результаты теста</div>
+            <div id="resultsContainer"></div>
+            <div class="loading-message" id="loadingMessage" style="display:none;">⏳ Отправляю данные...</div>
+            <button class="btn-restart" onclick="restartQuiz()">Пройти заново</button>
+        </div>
+    </div>
+
+    <script>
+        // ==================== DATA ====================
+        const CITY_NAME = (new URLSearchParams(window.location.search)).get('city')?.toLowerCase() || '';
+        const QUESTIONS = [
+            // БЛОК 1
+            { id: 'q1', text: 'Мне нравится решать логические головоломки и задачи на смекалку.', variable: 'Score_R', type: 'likert' },
+            { id: 'q2', text: 'Если дома что-то сломалось, я попробую починить это сам, прежде чем звать мастера.', variable: 'Score_P', type: 'likert' },
+            { id: 'q3', text: 'При покупке дорогой вещи я долго сравниваю характеристики и цены.', variable: 'Score_I', type: 'likert' },
+            { id: 'q4', text: 'Я часто замечаю, что сайт или приложение сделаны неудобно и некрасиво.', variable: 'Score_A', type: 'likert' },
+            { id: 'q5', text: 'Я умею объяснить сложную вещь простыми словами.', variable: 'Score_S', type: 'likert' },
+            { id: 'q6', text: 'Мне нравится организовывать мероприятия или встречи друзей.', variable: 'Score_E', type: 'likert' },
+            { id: 'q7', text: 'Меня раздражает беспорядок, я люблю, когда всё лежит на своих местах.', variable: 'Score_C', type: 'likert' },
+            { id: 'q8', text: 'Я люблю разбираться, как работают сложные механизмы изнутри.', variable: 'Score_R', type: 'likert' },
+            // БЛОК 2
+            { id: 'q9', text: 'Мне нравится собирать мебель или возиться с «железом» компьютера.', variable: 'Score_P', type: 'likert' },
+            { id: 'q10', text: 'Мне нравится смотреть расследования и искать логические нестыковки.', variable: 'Score_I', type: 'likert' },
+            { id: 'q11', text: 'Я постоянно придумываю идеи для своего бизнеса.', variable: 'Anc_EC', type: 'likert' },
+            { id: 'q12', text: 'Мне нравится красиво оформлять документы или презентации.', variable: 'Score_A', type: 'likert' },
+            { id: 'q13', text: 'Друзья часто приходят ко мне за советом.', variable: 'Score_S', type: 'likert' },
+            { id: 'q14', text: 'Мне нравится развиваться вглубь одной профессии, становясь уникальным мастером.', variable: 'Anc_TF', type: 'likert' },
+            { id: 'q15', text: 'Я не боюсь брать на себя ответственность за других людей.', variable: 'Score_E', type: 'likert' },
+            { id: 'q16', text: 'Я всегда сдерживаю обещания, даже если мне это неудобно.', variable: 'Score_Val', type: 'likert' },
+            { id: 'q17', text: 'Я внимателен к мелочам: замечу опечатку в тексте или ошибку в чеке.', variable: 'Score_C', type: 'likert' },
+            { id: 'q18', text: 'Для меня критически важно самому решать, когда и где мне работать.', variable: 'Anc_AU', type: 'likert' },
+            { id: 'q19', text: 'В школе мне скорее нравились точные науки, чем гуманитарные.', variable: 'Score_R', type: 'likert' },
+            { id: 'q20', text: 'Мне важно видеть конкретный, осязаемый результат своей работы.', variable: 'Score_P', type: 'likert' },
+            // БЛОК 3
+            { id: 'q21', text: 'Меня драйвит возможность отвечать за результаты работы команды.', variable: 'Anc_GM', type: 'likert' },
+            { id: 'q22', text: 'Я предпочту проверить факты, прежде чем поверить новости.', variable: 'Score_I', type: 'likert' },
+            { id: 'q23', text: 'У меня часто возникают идеи, как улучшить привычные вещи.', variable: 'Score_A', type: 'likert' },
+            { id: 'q24', text: 'Мне спокойнее работать в крупной компании с гарантиями завтрашнего дня.', variable: 'Anc_SE', type: 'likert' },
+            { id: 'q25', text: 'Мне нравится работать в команде, а не в одиночку.', variable: 'Score_S', type: 'likert' },
+            { id: 'q26', text: 'Мне интересно придумывать способы заработка денег.', variable: 'Score_E', type: 'likert' },
+            { id: 'q27', text: 'Мне важно чувствовать, что моя работа делает мир лучше.', variable: 'Anc_SV', type: 'likert' },
+            { id: 'q28', text: 'Мне спокойнее работать по четкому плану, чем импровизировать.', variable: 'Score_C', type: 'likert' },
+            { id: 'q29', text: 'Я никогда не откладываю важные дела на потом.', variable: 'Score_Val', type: 'likert' },
+            { id: 'q30', text: 'Мне сложно работать «на дядю», я хочу владеть прибылью своего труда.', variable: 'Anc_EC', type: 'likert' },
+            // БЛОК 4
+            { id: 'q31', text: 'Я могу долго искать решение задачи, перебирая варианты.', variable: 'Score_R', type: 'likert' },
+            { id: 'q32', text: 'Я теряю интерес к работе, если задачи становятся простыми и рутинными.', variable: 'Anc_CH', type: 'likert' },
+            { id: 'q33', text: 'Мне нравится настраивать технику и гаджеты под себя.', variable: 'Score_P', type: 'likert' },
+            { id: 'q34', text: 'Я работаю, чтобы жить. Хобби и семья для меня важнее карьеры.', variable: 'Anc_LS', type: 'likert' },
+            { id: 'q35', text: 'Я могу долго концентрироваться на одной сложной задаче.', variable: 'Score_I', type: 'likert' },
+            { id: 'q36', text: 'Я бы отказался от должности начальника, чтобы не бросать любимое дело (код/дизайн).', variable: 'Anc_TF', type: 'likert' },
+            { id: 'q37', text: 'Мне скучно делать всё строго по инструкции, хочется креатива.', variable: 'Score_A', type: 'likert' },
+            { id: 'q38', text: 'Я скорее уйду во фриланс, чем буду терпеть жесткий график и контроль.', variable: 'Anc_AU', type: 'likert' },
+            { id: 'q39', text: 'Я легко нахожу общий язык с незнакомыми людьми.', variable: 'Score_S', type: 'likert' },
+            { id: 'q40', text: 'Я умею убеждать людей и увлекать их своими идеями.', variable: 'Score_E', type: 'likert' },
+            // БЛОК 5
+            { id: 'q41', text: 'Я не готов рисковать стабильным доходом ради призрачных миллионов в стартапе.', variable: 'Anc_SE', type: 'likert' },
+            { id: 'q42', text: 'Я всегда записываю дела и веду списки.', variable: 'Score_C', type: 'likert' },
+            { id: 'q43', text: 'У меня совсем нет вредных привычек.', variable: 'Score_Val', type: 'likert' },
+            { id: 'q44', text: 'Я готов меньше заниматься «руками» ради того, чтобы управлять людьми.', variable: 'Anc_GM', type: 'likert' },
+            { id: 'q45', text: 'Я не смогу работать в компании, чьи ценности мне не близки, даже за большие деньги.', variable: 'Anc_SV', type: 'likert' },
+            { id: 'q46', text: 'Я предпочту рискованный сложный проект спокойной и скучной работе.', variable: 'Anc_CH', type: 'likert' },
+            { id: 'q47', text: 'Я откажусь от перспективного проекта, если это потребует постоянных переработок.', variable: 'Anc_LS', type: 'likert' },
+            { id: 'q48', text: 'Я всегда говорю только правду.', variable: 'Score_Val', type: 'likert' },
+
+            // БЛОК 6: КОНТАКТНЫЕ ДАННЫЕ (вопросы 49-51)
+            { id: 'q49', text: 'Как вас зовут?', variable: 'contact_name', name:'name', type: 'input', placeholder: 'Введите ваше имя' },
+            { id: 'q50', text: 'Ваш телефон', variable: 'contact_phone', name:'phone', type: 'input', placeholder: '+7 (999) 999-99-99' },
+            { id: 'q51', text: 'Ваш email', variable: 'contact_email', name:'email', type: 'input', placeholder: 'your@email.com' }
+        ];
+
+        // === Вставить прямо после const QUESTIONS = [...] ===
+
+        /* Валидаторы */
+        function isValidName(name) {
+            if (!name) return false;
+            const s = name.trim();
+            // минимум 2 символа, только буквы (рус/лат), пробелы, дефис и апостроф
+            return s.length >= 2 && /^[A-Za-zА-Яа-яЁё \-']+$/.test(s);
+        }
+
+        function normalizePhone(value) {
+            if (!value) return '';
+            let digits = value.replace(/\D/g, '');
+            if (digits.startsWith('8')) digits = '7' + digits.slice(1);
+            // если ввели 10 цифр (без кода) — добавим 7
+            if (digits.length === 10) digits = '7' + digits;
+            return digits;
+        }
+
+        function isValidPhone(value) {
+            const d = normalizePhone(value);
+            // жёсткое требование: 11 цифр и начинается с 7 (Россия)
+            return d.length === 11 && d[0] === '7';
+        }
+
+        /* Небольшой форматтер для показа аккуратного вида при blur */
+        function formatRuPhone(value) {
+            let digits = normalizePhone(value);
+            if (!digits) return '';
+            // digits вида 7xxxxxxxxxx
+            digits = digits.slice(1, 11); // 10 цифр без ведущей 7
+            let out = '+7';
+            if (digits.length > 0) out += ' (';
+            if (digits.length <= 3) out += digits;
+            else out += digits.slice(0, 3) + ') ';
+            if (digits.length > 3) {
+                if (digits.length <= 6) out += digits.slice(3);
+                else out += digits.slice(3, 6) + '-';
+            }
+            if (digits.length > 6) {
+                if (digits.length <= 8) out += digits.slice(6);
+                else out += digits.slice(6, 8) + '-';
+            }
+            if (digits.length > 8) out += digits.slice(8, 10);
+            return out;
+        }
+
+        function isValidEmail(email) {
+            if (!email) return false;
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+        }
+
+        const PROFILES = {
+            R: { name: 'Архитектор систем (Системное мышление)', desc: 'Ваш склад ума заточен на поиск логики и структуры. Вы видите мир не как хаос событий, а как набор алгоритмов, которые можно оптимизировать. Вам комфортнее работать с кодом и сложными механизмами, чем улаживать эмоциональные конфликты. Вы способны удерживать в голове сложные схемы и находить причины сбоев там, где другие сдаются.<br><br>Примеры профессий: Бэкенд-разработчик, DevOps-инженер, Архитектор баз данных, Специалист по кибербезопасности.' },
+            P: { name: 'Мастер реализации (Практический подход)', desc: 'Вы — человек действия. Абстрактные теории вас утомляют, если их нельзя применить здесь и сейчас. Ваша суперсила — превращать идеи в осязаемый результат. Вам важно видеть плоды своего труда: работающее приложение, настроенный сервер или красивый сайт. Вы учитесь через руки и практику.<br><br>Примеры профессий: Fullstack-разработчик, Разработчик мобильных приложений, Тестировщик (QA), Инженер техподдержки.' },
+            I: { name: 'Исследователь данных (Аналитический склад)', desc: 'Вы — стратег и детектив в мире информации. Прежде чем принять решение, вы собираете факты, цифры и доказательства. Ваша сила — в умении замечать скрытые закономерности и тренды. Там, где другие действуют наугад, вы строите точные прогнозы на основе данных.<br><br>Примеры профессий: Data Scientist, Инженер данных, Системный аналитик, ML-инженер.' },
+            A: { name: 'Визионер и Креатор (Творческий подход)', desc: 'Вы воспринимаете мир через образы, идеи и эстетику. Жесткие инструкции убивают вашу продуктивность — вам нужен воздух для экспериментов. Ваша роль в IT — "очеловечивать" технологии, делая их удобными, красивыми и понятными. Вы являетесь мостом между сухим кодом и эмоциями пользователя.<br><br>Примеры профессий: UX/UI Дизайнер, Геймдизайнер, Графический дизайнер, Моушн-дизайнер.' },
+            S: { name: 'Коммуникатор и Интегратор', desc: 'Ваша главная технология — это эмпатия и общение. В IT-сфере вы на вес золота, так как умеете переводить с "технического" на "человеческий", гасить конфликты и объединять людей ради общей цели. Вы — тот клей, который держит команду вместе и двигает проекты вперед.<br><br>Примеры профессий: Project Manager, HR-менеджер в IT, Scrum-мастер, Account-менеджер.' },
+            E: { name: 'Предприниматель и Лидер', desc: 'Вы мыслите категориями результата, прибыли и масштаба. Код для вас — лишь инструмент создания ценности. Вы не боитесь брать ответственность, рисковать и вести за собой людей. Вам важно не просто "делать работу", а влиять на показатели бизнеса и запускать новые проекты.<br><br>Примеры профессий: Product Manager, Team Lead, CEO стартапа, Интернет-маркетолог.' },
+            C: { name: 'Хранитель качества (Структурность)', desc: 'Ваш талант — педантичность и внимание к деталям. Вы видите ошибки, опечатки и баги, которые пропускают 99% людей. Вы цените предсказуемость, инструкции и порядок. Именно благодаря людям вашего типа хаотичные стартапы превращаются в надежные, работающие как часы системы.<br><br>Примеры профессий: QA-инженер (Тестировщик), Технический писатель, Бухгалтер, Администратор БД.' }
+        };
+
+        const ANCHORS = {
+            EC: { name: 'Предпринимательский Драйв', advice: 'Вам тесно в роли простого исполнителя. Вы постоянно оцениваете работу с точки зрения выгоды и эффективности. Вам психологически сложно работать, не видя прямой связи между своими усилиями и финансовым результатом. Вы готовы рисковать ради возможности владеть тем, что создаете.<br><br>Вектор развития: Ваш путь — владение продуктом. Даже в найме ищите позиции с долей ответственности за прибыль (P&L) или опционами. Используйте работу в компании как тренажер для получения навыков, чтобы в будущем запустить собственный проект или стартап.' },
+            TF: { name: 'Жажда Мастерства', advice: 'Вы определяете свой успех уровнем сложности задач, с которыми можете справиться. Вам не важен статус начальника или размер кабинета, вам важно быть признанным экспертом в своей теме. Вы теряете мотивацию, если работа становится административной и отрывает вас от "ремесла". <br><br>Вектор развития: Ваш путь — горизонтальный рост до уровня Senior или Principal. Стремитесь к позициям, где вы будете ключевым техническим советником или наставником. Ваша цель — стать "незаменимым профи", чье слово в проекте имеет решающий вес, даже без формальной власти над людьми.' },
+            GM: { name: 'Лидерский Потенциал', advice: 'В отличие от узких специалистов, вы мыслите масштабно и видите картину целиком. Ваша суперсила — не делать всё руками, а объединять людей и ресурсы для достижения общей цели. Вас не пугает ответственность за чужие результаты, наоборот — вас драйвит возможность влиять на успех организации. <br><br>Вектор развития: Ваш путь — вертикальный рост. Технические знания для вас — лишь база, чтобы говорить с командой на одном языке. Развивайте управленческие компетенции (Soft Skills), чтобы претендовать на позиции Team Lead и выше. Ваш статус определяется размером бюджета и команды под вашим управлением.' },
+            CH: { name: 'Профессиональный Вызов', advice: 'Скука и рутина — ваши главные враги. Вы «антикризисный менеджер» по натуре: расцветаете там, где есть нерешаемые задачи, сложные проблемы или новейшие технологии, в которых никто еще не разобрался. Преодоление препятствий — ваше топливо.<br><br>Вектор развития: Ваш путь — инновации и R&D. Избегайте позиций "на поддержке" старых систем. Стремитесь в отделы разработки новых продуктов, исследований или туда, где высока цена ошибки. Ваш грейд растет пропорционально сложности проблем, которые вы способны решить.' },
+            AU: { name: 'Потребность в Свободе', advice: 'Жесткие корпоративные рамки, бюрократия и микроменеджмент вызывают у вас сильное сопротивление. Вы — человек результата, а не процесса. Ваша эффективность максимальна, когда вам ставят цель, но не мешают выбирать способы и время её достижения.<br><br>Вектор развития: Ваш путь — проектная работа и независимость. Избегайте позиций с жесткой иерархией. Стремитесь к ролям консультанта, контрактного специалиста или эксперта с гибким графиком. Ваша цель — наработать репутацию, которая позволит вам самому диктовать условия сотрудничества.' },
+            SV: { name: 'Миссия и Польза', advice: 'Ваша карьера строится вокруг системы ценностей. Работа только ради денег кажется вам пустой тратой жизни. Вы готовы мириться с трудностями, если знаете, что ваш труд реально помогает людям или делает мир лучше. Выгорание наступает при конфликте ваших принципов и целей бизнеса.<br><br>Вектор развития: Ваш путь — социально-значимые проекты. При выборе работы ориентируйтесь не на технологию, а на сферу (Домен): медицина, образование, экология, благотворительность. Ваша роль должна иметь прямой, видимый эффект для конечного пользователя.' },
+            SE: { name: 'Стремление к Надежности', advice: 'Вы — фундамент любой системы. Хаос неопределенности и риски стартапов снижают вашу продуктивность. Вы цените предсказуемость, прозрачные правила игры, социальные гарантии и лояльность. Вы нацелены на "игру в долгую", а не на быстрые скачки.<br><br>Вектор развития: Ваш путь — эксперт в корпоративном секторе. Вам идеально подходят крупные системные компании и госструктуры с понятной карьерной лестницей. Сосредоточьтесь на получении сертификатов и глубоком изучении фундаментальных технологий — это ваша валюта безопасности.' },
+            LS: { name: 'Гармония Жизни', advice: 'Вы не живете, чтобы работать, а работаете, чтобы жить. Для вас карьера — это ресурс для обеспечения жизни, семьи и хобби. Это не значит, что вы ленивы — вы стремитесь к максимальной эффективности, чтобы выполнить задачи качественно, но не жертвовать личным временем.<br><br>Вектор развития: Ваш путь — оптимизация и эффективность. Выбирайте роли с четко очерченными границами ответственности и предсказуемой загрузкой. Становитесь мастером автоматизации своей рутины, чтобы выдавать отличный результат, не оставаясь в офисе после 18:00.' }
+        };
+
+        const DIRECTIONS = {
+            'R+P': { dir1: 'Проектирование архитектуры ПО<br><br>Суть: С вашим системным мышлением вам важно понимать не просто код, а логику работы серверов. Это фундамент программы <a href="https://online.top-academy.ru/education/python?utm_source=topfamily&utm_medium=academy&utm_campaign=academy_6_python_adults_topfamily_academy_career-test-resul-page&utm_content=topfamily_academy_career-test-resul-page&utm_term=CTSTRESPG&utm_referrer=career-test.top-academy.ru" target="_blank">«Разработка на Python»</a>.', dir2: 'Управление IT-инфраструктурой<br><br>Суть: Высший пилотаж для системных людей — заставлять код работать стабильно. Ключевой навык курса <a href="https://online.top-academy.ru/education/devops-engineer?utm_source=topfamily&utm_medium=academy&utm_campaign=academy_59_devops-engineer_adults_topfamily_academy_career-test-resul-page&utm_content=topfamily_academy_career-test-resul-page&utm_term=CTSTRESPG&utm_referrer=career-test.top-academy.ru" target="_blank">«DevOps инженер»</a>.' },
+            'R+I': { dir1: 'Предиктивная аналитика<br><br>Суть: Ваш талант — видеть структуру в хаосе. Вам стоит научиться строить модели, предсказывающие будущее, на курсе <a href="https://online.top-academy.ru/education/data-scientist?utm_source=topfamily&utm_medium=academy&utm_campaign=academy_158_data-scientist_adults_topfamily_academy_career-test-resul-page&utm_content=topfamily_academy_career-test-resul-page&utm_term=CTSTRESPG&utm_referrer=career-test.top-academy.ru" target="_blank">«Data Science: аналитика и ML»</a>.', dir2: 'Проектирование ИИ-систем<br><br>Суть: Работа на острие прогресса для системного ума. Создание самообучающихся алгоритмов — основа курса <a href="https://online.top-academy.ru/education/ai-spec?utm_source=topfamily&utm_medium=academy&utm_campaign=academy_134_ai-spec_adults_topfamily_academy_career-test-resul-page&utm_content=topfamily_academy_career-test-resul-page&utm_term=CTSTRESPG&utm_referrer=career-test.top-academy.ru" target="_blank">«Разработчик нейросетей»</a>.' },
+            'R+C': { dir1: ' Разработка высоконагруженных систем<br><br>Суть: Ваш профиль требует глубины. Фундаментальные знания для Enterprise-разработки дает программа <a href="https://online.top-academy.ru/education/python-developer-plus?utm_source=topfamily&utm_medium=academy&utm_campaign=academy_155_python-developer-plus_adults_topfamily_academy_career-test-resul-page&utm_content=topfamily_academy_career-test-resul-page&utm_term=CTSTRESPG&utm_referrer=career-test.top-academy.ru" target="_blank">«Python с нуля до PRO»</a>.', dir2: 'Архитектура данных<br><br>Суть: Техническая основа аналитики. Строить инфраструктуру для обработки огромных массивов информации учат на курсе <a href="https://online.top-academy.ru/education/dataengineer?utm_source=topfamily&utm_medium=academy&utm_campaign=academy_159_dataengineer_adults_topfamily_academy_career-test-resul-page&utm_content=topfamily_academy_career-test-resul-page&utm_term=CTSTRESPG&utm_referrer=career-test.top-academy.ru" target="_blank">«Инженер данных»</a>.' },
+            'P+R': { dir1: 'Fullstack-разработка<br><br>Суть: Вам важно видеть результат «здесь и сейчас». Освойте создание веб-проектов целиком (от сервера до кнопки) на курсе <a href="https://online.top-academy.ru/education/web-master?utm_source=topfamily&utm_medium=academy&utm_campaign=academy_5_web-master_adults_topfamily_academy_career-test-resul-page&utm_content=topfamily_academy_career-test-resul-page&utm_term=CTSTRESPG&utm_referrer=career-test.top-academy.ru" target="_blank">«Web-разработчик: с нуля до профи»</a>.', dir2: 'Мобильная разработка<br><br>Суть: Создавайте продукты, которые всегда под рукой у пользователя. Практический навык создания приложений дает курс <a href="https://online.top-academy.ru/education/android-development?utm_source=topfamily&utm_medium=academy&utm_campaign=academy_25_android-development_adults_topfamily_academy_career-test-resul-page&utm_content=topfamily_academy_career-test-resul-page&utm_term=CTSTRESPG&utm_referrer=career-test.top-academy.ru" target="_blank">«Android разработка»</a>.' },
+            'P+A': { dir1: 'Создание интерактивных интерфейсов<br><br>Суть: Ваша сила — на стыке логики и визуала. Научиться "оживлять" дизайн кодом можно на программе <a href="https://online.top-academy.ru/education/front-end-development?utm_source=topfamily&utm_medium=academy&utm_campaign=academy_4_front-end-development_adults_topfamily_academy_career-test-resul-page&utm_content=topfamily_academy_career-test-resul-page&utm_term=CTSTRESPG&utm_referrer=career-test.top-academy.ru" target="_blank">«Front-end разработка»</a>.', dir2: 'Визуальное проектирование<br><br>Суть: Реализуйте творческий потенциал через технологии. Превращать идеи в удобные интерфейсы учат на курсе <a href="https://online.top-academy.ru/education/ui-ux-design?utm_source=topfamily&utm_medium=academy&utm_campaign=academy_18_ui-ux-design_adults_topfamily_academy_career-test-resul-page&utm_content=topfamily_academy_career-test-resul-page&utm_term=CTSTRESPG&utm_referrer=career-test.top-academy.ru" target="_blank">«WEB дизайн (UX/UI)»</a>.' },
+            'P+C': { dir1: 'Обеспечение качества (QA)<br><br>Суть: Ваше внимание к деталям — главный актив. Научитесь профессионально находить баги и уязвимости на курсе <a href="https://online.top-academy.ru/education/software-testing-qa?utm_source=topfamily&utm_medium=academy&utm_campaign=academy_12_software-testing-qa_adults_topfamily_academy_career-test-resul-page&utm_content=topfamily_academy_career-test-resul-page&utm_term=CTSTRESPG&utm_referrer=career-test.top-academy.ru" target="_blank">«Тестировщик ПО»</a>.', dir2: 'Цифровая грамотность<br><br>Суть: Идеальный старт для практиков. Структурировать знания и уверенно войти в IT поможет курс <a href="https://online.top-academy.ru/education/computer-course?utm_source=topfamily&utm_medium=academy&utm_campaign=academy_8_computer-course_adults_topfamily_academy_career-test-resul-page&utm_content=topfamily_academy_career-test-resul-page&utm_term=CTSTRESPG&utm_referrer=career-test.top-academy.ru" target="_blank">«Знакомство с компьютером»</a>.' },
+            'I+R': { dir1: 'Обработка Big Data<br><br>Суть: Вы станете архитектором данных. Создавать системы, где цифры превращаются в знания, учат на курсе <a href="https://online.top-academy.ru/education/dataengineer?utm_source=topfamily&utm_medium=academy&utm_campaign=academy_159_dataengineer_adults_topfamily_academy_career-test-resul-page&utm_content=topfamily_academy_career-test-resul-page&utm_term=CTSTRESPG&utm_referrer=career-test.top-academy.ru" target="_blank">«Инженер данных»</a>.', dir2: 'Математическое моделирование<br><br>Суть: Ваш исследовательский ум найдет здесь применение. Строить прогнозы на фактах учат на программе <a href="https://online.top-academy.ru/education/data-scientist?utm_source=topfamily&utm_medium=academy&utm_campaign=academy_158_data-scientist_adults_topfamily_academy_career-test-resul-page&utm_content=topfamily_academy_career-test-resul-page&utm_term=CTSTRESPG&utm_referrer=career-test.top-academy.ru" target="_blank">«Data Science»</a>.' },
+            'I+A': { dir1: 'Финансовое моделирование<br><br>Суть: Точность — ваше второе имя. Управлять денежными потоками и прогнозировать прибыль учат на курсе <a href="https://online.top-academy.ru/education/finance-analytic?utm_source=topfamily&utm_medium=academy&utm_campaign=academy_119_finance-analytic_adults_topfamily_academy_career-test-resul-page&utm_content=topfamily_academy_career-test-resul-page&utm_term=CTSTRESPG&utm_referrer=career-test.top-academy.ru" target="_blank">«Финансовый аналитик»</a>.', dir2: 'Анализ данных<br><br>Суть: Фундаментальный навык. Структурировать хаос и быстро получать выводы из цифр поможет курс <a href="https://online.top-academy.ru/education/excel-from-0-to-pro?utm_source=topfamily&utm_medium=academy&utm_campaign=academy_64_excel-from-0-to-pro_adults_topfamily_academy_career-test-resul-page&utm_content=topfamily_academy_career-test-resul-page&utm_term=CTSTRESPG&utm_referrer=career-test.top-academy.ru" target="_blank">«Excel с 0 до PRO»</a>.' },
+            'A+P': { dir1: 'UX/UI Проектирование<br><br>Суть: Соедините красоту и функциональность. Создавать удобные приложения для миллионов людей учат на курсе <a href="https://online.top-academy.ru/education/ui-ux-design?utm_source=topfamily&utm_medium=academy&utm_campaign=academy_18_ui-ux-design_adults_topfamily_academy_career-test-resul-page&utm_content=topfamily_academy_career-test-resul-page&utm_term=CTSTRESPG&utm_referrer=career-test.top-academy.ru" target="_blank">«WEB дизайн (UX/UI)»</a>.', dir2: 'Создание игровых миров<br><br>Суть: Работа мечты для креативных практиков. Разрабатывать правила, сюжеты и механику игр учат на курсе <a href="https://online.top-academy.ru/education/geymdizayn?utm_source=topfamily&utm_medium=academy&utm_campaign=academy_125_geymdizayn_adults_topfamily_academy_career-test-resul-page&utm_content=topfamily_academy_career-test-resul-page&utm_term=CTSTRESPG&utm_referrer=career-test.top-academy.ru" target="_blank">«Геймдизайнер с нуля»</a>.' },
+            'A+S': { dir1: 'Визуальная коммуникация<br><br>Суть: Упаковывайте смыслы в образы. Создавать айдентику и рекламу, используя чувство стиля, учат на курсе <a href="https://online.top-academy.ru/education/graphic-designer?utm_source=topfamily&utm_medium=academy&utm_campaign=academy_13_graphic-designer_adults_topfamily_academy_career-test-resul-page&utm_content=topfamily_academy_career-test-resul-page&utm_term=CTSTRESPG&utm_referrer=career-test.top-academy.ru" target="_blank">«Графический дизайнер»</a>.', dir2: 'Моушн-анимация<br><br>Суть: Динамика и креатив. Оживлять графику и создавать вау-эффекты для видео учит программа <a href="https://online.top-academy.ru/education/motion-design?utm_source=topfamily&utm_medium=academy&utm_campaign=academy_152_motion-design_adults_topfamily_academy_career-test-resul-page&utm_content=topfamily_academy_career-test-resul-page&utm_term=CTSTRESPG&utm_referrer=career-test.top-academy.ru" target="_blank">«Motion Design»</a>.' },
+            'S+E': { dir1: 'Управление процессами<br><br>Суть: Конвертируйте навыки общения в результат. Управлять людьми, сроками и бюджетами учат на курсе <a href="https://online.top-academy.ru/education/project-management?utm_source=topfamily&utm_medium=academy&utm_campaign=academy_11_project-management_adults_topfamily_academy_career-test-resul-page&utm_content=topfamily_academy_career-test-resul-page&utm_term=CTSTRESPG&utm_referrer=career-test.top-academy.ru" target="_blank">«Project Manager»</a>.', dir2: 'Управление талантами<br><br>Суть: Строить эффективные команды и находить подход к сложным специалистам учат на программе <a href="https://online.top-academy.ru/education/hr-management?utm_source=topfamily&utm_medium=academy&utm_campaign=academy_185_hr-management_adults_topfamily_academy_career-test-resul-page&utm_content=topfamily_academy_career-test-resul-page&utm_term=CTSTRESPG&utm_referrer=career-test.top-academy.ru" target="_blank">«HR менеджер в IT»</a>.' },
+            'E+S': { dir1: 'Управление продуктом<br><br>Суть: Роль для лидеров. Отвечать за успех продукта целиком (от идеи до денег) учат на курсе <a href="https://online.top-academy.ru/education/product-manager?utm_source=topfamily&utm_medium=academy&utm_campaign=academy_186_product-manager_adults_topfamily_academy_career-test-resul-page&utm_content=topfamily_academy_career-test-resul-page&utm_term=CTSTRESPG&utm_referrer=career-test.top-academy.ru" target="_blank">«Продакт менеджер»</a>.', dir2: 'Управление коммерцией<br><br>Суть: Вы умеете убеждать и вести за собой. Системе управления финансовым успехом компании обучают на курсе <a href="https://online.top-academy.ru/education/profession-sales-management?utm_source=topfamily&utm_medium=academy&utm_campaign=academy_121_profession-sales-management_adults_topfamily_academy_career-test-resul-page&utm_content=topfamily_academy_career-test-resul-page&utm_term=CTSTRESPG&utm_referrer=career-test.top-academy.ru" target="_blank">«Руководитель отдела продаж»</a>.' },
+            'E+A': { dir1: 'Управление трафиком<br><br>Суть: Сочетает креатив и аналитику. Влиять на продажи и восприятие бренда на рынке учат на программе <a href="https://online.top-academy.ru/education/internet-marketing?utm_source=topfamily&utm_medium=academy&utm_campaign=academy_7_internet-marketing_adults_topfamily_academy_career-test-resul-page&utm_content=topfamily_academy_career-test-resul-page&utm_term=CTSTRESPG&utm_referrer=career-test.top-academy.ru" target="_blank">«Интернет-маркетинг»</a>.', dir2: 'E-commerce менеджмент<br><br>Суть: Современная коммерция. Управлять продажами в самой быстрорастущей сфере торговли учат на курсе <a href="https://online.top-academy.ru/education/marketplace-manager?utm_source=topfamily&utm_medium=academy&utm_campaign=academy_22_marketplace-manager_adults_topfamily_academy_career-test-resul-page&utm_content=topfamily_academy_career-test-resul-page&utm_term=CTSTRESPG&utm_referrer=career-test.top-academy.ru" target="_blank">«Менеджер маркетплейсов»</a>.' },
+            'C+P': { dir1: 'Контроль качества (QA)<br><br>Суть: Идеально для перфекционистов. Находить ошибки и делать продукт безупречным учат на курсе <a href="https://online.top-academy.ru/education/software-testing-qa?utm_source=topfamily&utm_medium=academy&utm_campaign=academy_12_software-testing-qa_adults_topfamily_academy_career-test-resul-page&utm_content=topfamily_academy_career-test-resul-page&utm_term=CTSTRESPG&utm_referrer=career-test.top-academy.ru" target="_blank">«Тестировщик ПО»</a>.', dir2: 'Тест-дизайн (Интенсив)<br><br>Суть: Быстрый старт для внимательных. Интенсивному погружению в профессию с упором на практику посвящен <a href="https://online.top-academy.ru/education/software-testing-qa?utm_source=topfamily&utm_medium=academy&utm_campaign=academy_12_software-testing-qa_adults_topfamily_academy_career-test-resul-page&utm_content=topfamily_academy_career-test-resul-page&utm_term=CTSTRESPG&utm_referrer=career-test.top-academy.ru" target="_blank">«Bootcamp - тестирование ПО»</a>.' },
+            'C+I': { dir1: 'Финансовый учет<br><br>Суть: Порядок в финансах — ваша стихия. Стать специалистом, обеспечивающим прозрачность бизнеса, поможет курс <a href="https://online.top-academy.ru/education/accounting-0-to-pro?utm_source=topfamily&utm_medium=academy&utm_campaign=academy_200_accounting-0-to-pro_adults_topfamily_academy_career-test-resul-page&utm_content=topfamily_academy_career-test-resul-page&utm_term=CTSTRESPG&utm_referrer=career-test.top-academy.ru" target="_blank">«Бухгалтер с нуля до PRO»</a>.', dir2: 'Автоматизация учета<br><br>Суть: Идеально для людей со структурным мышлением. Работе в главном инструменте корпоративного сектора обучают на курсе <a href="https://online.top-academy.ru/education/accounting-1c?utm_source=topfamily&utm_medium=academy&utm_campaign=academy_70_accounting-1c_adults_topfamily_academy_career-test-resul-page&utm_content=topfamily_academy_career-test-resul-page&utm_term=CTSTRESPG&utm_referrer=career-test.top-academy.ru" target="_blank">«1С Бухгалтерия»</a>.' }
+        };
+
+        // ==================== STATE ====================
+        let currentQuestion = 0;
+        let answers = {};
+        let completed = {};
+        let attemptedNext = {};
+
+        // ==================== FUNCTIONS ====================
+        function startQuiz() {
+            showScreen('quiz');
+            renderProgress();
+            renderQuestion();
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            answers = {};
+            completed = {};
+            attemptedNext = {};
+            showScreen('intro');
+        }
+
+        function showScreen(screenName) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            if (screenName === 'intro') {
+                document.querySelector('.intro-screen').classList.add('active');
+            } else if (screenName === 'quiz') {
+                document.querySelector('.quiz-screen').classList.add('active');
+            } else if (screenName === 'results') {
+                document.querySelector('.results-screen').classList.add('active');
+            }
+        }
+
+        function renderProgress() {
+            const bar = document.getElementById('progressBar');
+            bar.innerHTML = '';
+            for (let i = 0; i < 51; i++) {
+                const btn = document.createElement('div');
+                btn.className = 'progress-btn';
+                if (completed[i]) btn.classList.add('completed');
+                if (i === currentQuestion) btn.classList.add('current');
+                btn.textContent = i + 1;
+                bar.appendChild(btn);
+            }
+        }
+
+        function renderQuestion() {
+            const q = QUESTIONS[currentQuestion];
+            document.getElementById('questionText').textContent = q.text;
+            document.getElementById('currentQuestion').textContent = currentQuestion + 1;
+            document.getElementById('totalQuestions').textContent = QUESTIONS.length;
+
+            const contentDiv = document.getElementById('questionContent');
+            const likertLabelsDiv = document.getElementById('likertLabels');
+            contentDiv.innerHTML = '';
+            let inputEl = null;
+
+            if (q.type === 'likert') {
+                likertLabelsDiv.style.display = 'flex';
+                const scale = document.createElement('div');
+                scale.className = 'likert-scale';
+
+                for (let i = 1; i <= 5; i++) {
+                    const btn = document.createElement('button');
+                    btn.className = 'answer-btn';
+                    btn.textContent = i;
+                    if (answers[currentQuestion] === i) btn.classList.add('active');
+                    btn.onclick = () => selectAnswer(i);
+                    scale.appendChild(btn);
+                }
+                contentDiv.appendChild(scale);
+            } else if (q.type === 'input') {
+                likertLabelsDiv.style.display = 'none';
+                const inputDiv = document.createElement('div');
+                inputDiv.className = 'input-field';
+
+                const input = document.createElement('input');
+                input.type = q.variable === 'contact_phone' ? 'tel' : (q.variable === 'contact_email' ? 'email' : 'text');
+                input.placeholder = q.placeholder;
+                input.value = answers[currentQuestion] || '';
+                input.name = q.name || q.variable;
+                inputEl = input;
+
+                // error message
+                const error = document.createElement('div');
+                error.className = 'input-error';
+                error.style.color = 'rgba(255,100,100,0.95)';
+                error.style.fontSize = '13px';
+                error.style.marginTop = '6px';
+                error.textContent = '';
+
+                // Автокомплит
+                if (q.variable === 'contact_name') input.setAttribute('autocomplete', 'name');
+                else if (q.variable === 'contact_phone') input.setAttribute('autocomplete', 'tel');
+                else if (q.variable === 'contact_email') input.setAttribute('autocomplete', 'email');
+
+                // Валидация на ввод (live)
+                input.addEventListener('input', () => {
+                    const val = input.value;
+
+                    let valid = true;
+                    if (q.variable === 'contact_name') valid = isValidName(val);
+                    else if (q.variable === 'contact_phone') valid = isValidPhone(val);
+                    else if (q.variable === 'contact_email') valid = isValidEmail(val);
+
+                    if (valid) {
+                        // Записываем нормализованную/trim версию в answers
+                        if (q.variable === 'contact_phone') {
+                            answers[currentQuestion] = normalizePhone(val);
+                        } else {
+                            answers[currentQuestion] = val.trim();
+                        }
+                        completed[currentQuestion] = true;
+                        if (attemptedNext[currentQuestion]) {
+                            attemptedNext[currentQuestion] = false;
+                        }
+                        error.textContent = '';
+                    } else {
+                        // Если невалидно — не даём идти дальше
+                        answers[currentQuestion] = '';
+                        delete completed[currentQuestion];
+                    }
+
+                    renderProgress();
+                    // кнопка "далее" зависит от заполненности поля
+                    const hasAnswer = input.value.trim() !== '';
+                    document.getElementById('nextBtn').disabled = !hasAnswer;
+                });
+
+                // Форматируем телефон аккуратно при выходе (blur)
+                input.addEventListener('blur', () => {
+                    if (q.variable === 'contact_phone') {
+                        input.value = formatRuPhone(input.value);
+                    }
+                    // если поле пустое или невалидно — показать ошибку
+                    if (!answers[currentQuestion]) {
+                        if (input.value.trim() !== '') {
+                            error.style.display = 'block';
+                        }
+                    } else {
+                        error.style.display = 'none';
+                    }
+                });
+
+                inputDiv.appendChild(input);
+                inputDiv.appendChild(error);
+                contentDiv.appendChild(inputDiv);
+                input.focus();
+
+                // Убедимся, что кнопка "далее" в правильном состоянии при рендере
+                const hasAnswerNow = input.value.trim() !== '';
+                document.getElementById('nextBtn').disabled = !hasAnswerNow;
+            }
+
+
+            // Запрет на переход назад
+            document.getElementById('prevBtn').disabled = currentQuestion === 0;
+
+            // Запрет на переход вперед без ответа
+            const hasAnswer = q.type === 'input' && inputEl
+                ? inputEl.value.trim() !== ''
+                : answers[currentQuestion] !== undefined && answers[currentQuestion] !== '';
+            document.getElementById('nextBtn').disabled = !hasAnswer;
+            document.getElementById('nextBtn').textContent = currentQuestion === 50 ? '✓' : '›';
+        }
+
+        function selectAnswer(value) {
+            answers[currentQuestion] = value;
+            completed[currentQuestion] = true;
+            renderProgress();
+            renderQuestion();
+        }
+
+        function nextQuestion() {
+            const q = QUESTIONS[currentQuestion];
+            if (q.type === 'input') {
+                const input = document.querySelector('#questionContent input');
+                const error = document.querySelector('#questionContent .input-error');
+                const val = input ? input.value : '';
+                let valid = true;
+                if (q.variable === 'contact_name') valid = isValidName(val);
+                else if (q.variable === 'contact_phone') valid = isValidPhone(val);
+                else if (q.variable === 'contact_email') valid = isValidEmail(val);
+
+                if (!valid) {
+                    attemptedNext[currentQuestion] = true;
+                    if (error) {
+                        if (q.variable === 'contact_name') error.textContent = 'Введите корректное имя (только буквы, минимум 2 символа)';
+                        if (q.variable === 'contact_phone') error.textContent = 'Введите корректный телефон (например +7 (999) 999-99-99)';
+                        if (q.variable === 'contact_email') error.textContent = 'Введите корректный email';
+                    }
+                    return;
+                }
+            }
+            const hasAnswer = answers[currentQuestion] !== undefined && answers[currentQuestion] !== '';
+            if (!hasAnswer) {
+                alert('Пожалуйста, ответьте на вопрос перед тем как продолжить');
+                return;
+            }
+            if (currentQuestion < 50) {
+                currentQuestion++;
+                renderQuestion();
+            } else if (currentQuestion === 50 && hasAnswer) {
+                calculateResults();
+            }
+        }
+
+        function previousQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                renderQuestion();
+            }
+        }
+
+        function calculateResults() {
+            const scores = {
+                Score_R: 0, Score_P: 0, Score_I: 0, Score_A: 0, Score_S: 0, Score_E: 0, Score_C: 0,
+                Anc_EC: 0, Anc_TF: 0, Anc_GM: 0, Anc_CH: 0, Anc_AU: 0, Anc_SV: 0, Anc_SE: 0, Anc_LS: 0,
+                Score_Val: 0
+            };
+
+            QUESTIONS.slice(0, 48).forEach((q, idx) => {
+                if (answers[idx]) {
+                    scores[q.variable] += answers[idx];
+                }
+            });
+
+            // Найти Leader и Vice
+            const riasec = { R: scores.Score_R, P: scores.Score_P, I: scores.Score_I, A: scores.Score_A, S: scores.Score_S, E: scores.Score_E, C: scores.Score_C };
+            const priority = ['R', 'P', 'I', 'A', 'E', 'S', 'C'];
+            const sorted = Object.entries(riasec).sort((a, b) => {
+                if (b[1] !== a[1]) return b[1] - a[1];
+                return priority.indexOf(a[0]) - priority.indexOf(b[0]);
+            });
+
+            const leader = sorted[0][0];
+            const vice = sorted[1][0];
+
+            // Найти Anchor
+            const anchors = { EC: scores.Anc_EC, TF: scores.Anc_TF, GM: scores.Anc_GM, CH: scores.Anc_CH, AU: scores.Anc_AU, SV: scores.Anc_SV, SE: scores.Anc_SE, LS: scores.Anc_LS };
+            const anchorPriority = ['EC', 'TF', 'GM', 'CH', 'AU', 'SV', 'SE', 'LS'];
+            const anchorSorted = Object.entries(anchors).sort((a, b) => {
+                if (b[1] !== a[1]) return b[1] - a[1];
+                return anchorPriority.indexOf(a[0]) - anchorPriority.indexOf(b[0]);
+            });
+
+            let anchor = anchorSorted[0][0];
+            if (anchorSorted[0][1] < 8) anchor = 'SE';
+
+            const warning = scores.Score_Val > 16;
+
+            // Собираем контактные данные
+            const userData = {
+                name: answers[48] || '',
+                phone: answers[49] || '',
+                email: answers[50] || '',
+                leader: leader,
+                vice: vice,
+                anchor: anchor,
+                scores: riasec,
+                city_name: CITY_NAME
+            };
+
+            const userDataCRM = {
+                name: answers[48] || '',
+                phone: answers[49] || '',
+                email: answers[50] || '',
+                leader: leader,
+                vice: vice,
+                anchor: anchor,
+                city_name: CITY_NAME
+            };
+
+            displayResults({ leader, vice, anchor, scores: riasec, warning });
+            sendDataToGoogleSheets(userData, userDataCRM);
+        }
+
+        function displayResults(result) {
+            const container = document.getElementById('resultsContainer');
+            const dirs = DIRECTIONS[result.leader + '+' + result.vice] || DIRECTIONS['R+P'];
+
+            let html = `
+                <div class="result-card">
+                    <h3>&#x2728; Ваш тип: ${PROFILES[result.leader].name}</h3>
+                    <p>${PROFILES[result.leader].desc}</p>
+                </div>
+
+                <div class="result-card">
+                    <h3>&#x1F525; Дополнительный профиль: ${PROFILES[result.vice].name}</h3>
+                    <p>${PROFILES[result.vice].desc}</p>
+                </div>
+
+                <div class="result-card">
+                    <h3>&#x1F4A1; Ваша стратегия: ${ANCHORS[result.anchor].name}</h3>
+                    <p>${ANCHORS[result.anchor].advice}</p>
+                </div>
+
+                <div class="result-card">
+                    <h3>&#x1F680; Рекомендуемые направления</h3>
+                    <p>1. ${dirs.dir1}</p>
+                    <p>2. ${dirs.dir2}</p>
+                </div>
+
+                <div class="result-skills">
+                    <h3>&#x1F4CA; Ваши компетенции</h3>
+                    </div>
+
+                <div class="scores-grid">
+                    ${['R', 'P', 'I', 'A', 'S', 'E', 'C'].map((key, idx) => {
+                const labels = ['Системное мышление', 'Практический подход', 'Исследователь', 'Творческий подход', 'Коммуникатор', 'Организатор', 'Структурность'];
+                return `<div class="score-item"><div class="score-label">${labels[idx]}</div><div class="score-value">${result.scores[key]}</div></div>`;
+            }).join('')}
+                </div>
+            `;
+
+            if (result.warning) {
+                html += `<div class="result-card validation"><h3>⚠️ Внимание</h3><p>Результат может быть неточным из-за высокой социальной желательности ответов.</p></div>`;
+            }
+
+            container.innerHTML = html;
+            showScreen('results');
+        }
+
+        function sendDataToGoogleSheets(userData, userDataCRM) {
+            const loadingMsg = document.getElementById('loadingMessage');
+            loadingMsg.style.display = 'block';
+
+            // ========== ЗАМЕНИ НА ТВОЙ GOOGLE APPS SCRIPT URL ==========
+            const GOOGLE_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby_UUxX5IgsU1XJCxIAXbPx6x_l0thNQpEgzZe14w8zVkLn1LPSXOAmjSWkSlgbRDQ4/exec';
+
+            // Опционально: CRM Webhook URL
+            const CRM_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycby_UUxX5IgsU1XJCxIAXbPx6x_l0thNQpEgzZe14w8zVkLn1LPSXOAmjSWkSlgbRDQ4/exec';
+
+            // Отправляем в Google Sheets через Apps Script
+            fetch(GOOGLE_APPS_SCRIPT_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(userData),
+                mode: 'no-cors'
+            }).then(() => {
+                console.log('Данные отправлены в Google Sheets');
+
+                // Отправляем в CRM если URL указан
+                if (CRM_WEBHOOK_URL !== 'https://script.google.com/macros/s/AKfycby_UUxX5IgsU1XJCxIAXbPx6x_l0thNQpEgzZe14w8zVkLn1LPSXOAmjSWkSlgbRDQ4/exec') {
+                    return fetch(CRM_WEBHOOK_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(userDataCRM)
+                    });
+                }
+            }).then(() => {
+                console.log('Данные успешно отправлены');
+                loadingMsg.style.display = 'none';
+            }).catch(error => {
+                console.log('Данные отправлены:', error);
+                loadingMsg.style.display = 'none';
+            });
+        }
+
+        document.getElementById('totalQuestions').textContent = QUESTIONS.length;
+    </script>
+</body>
+
+</html>
