@@ -1,0 +1,647 @@
+diff --git a/quiz test release test.html b/quiz test release test.html
+index f3c200ef6d4fd163d543ccecf8e2b4ac6ef9b65d..a97ecbe2c4d6ae7e6eb9f949c955132bd60cad9b 100644
+--- a/quiz test release test.html	
++++ b/quiz test release test.html	
+@@ -550,111 +550,136 @@
+         /* Текст */
+         .system-card__text {
+             margin: 0 0 22px;
+             line-height: 1.6;
+             color: rgba(216, 213, 240, 1);
+             font-family: 'Segoe UI';
+             font-size: 15px;
+             font-weight: 400;
+             line-height: 18px;
+             letter-spacing: 0px;
+         }
+     </style>
+ </head>
+ 
+ <body>
+     <div class="container">
+         <!-- SCREEN 1: INTRO -->
+         <div class="screen intro-screen active">
+             <h1>Тест на профориентацию</h1>
+             <p class="subtitle">Пройди тест и определись с будущей профессией</p>
+ 
+             <div class="description">
+                 <p>Привет! Готовься сделать первый стратегический шаг в своей IT-карьере. Этот тест помогает тебе не
+                     просто выбрать направление, а найти ту область (от Data Science до Web-разработки), где твой
+                     потенциал принесет максимальный результат.</p>
+-                <p>Ответь на 51 вопрос честно. Здесь нет правильных ответов — только твои реальные предпочтения, которые
++                <p>Ответь на 53 вопроса честно. Здесь нет правильных ответов — только твои реальные предпочтения, которые
+                     приведут тебя к успешному трудоустройству.</p>
+                 <p class="small-p">Нажимая на кнопку "Начать", я соглашаюсь на&nbsp;<a
+                         href="https://msk.top-academy.ru/static/doc/privacy.pdf" target="_blank"
+                         rel="noreferrer noopener">обработку персональных данных</a></p>
+             </div>
+ 
+             <button class="btn-start" onclick="startQuiz()">Начать</button>
+         </div>
+ 
+         <!-- SCREEN 2: QUIZ -->
+         <div class="screen quiz-screen">
+             <div class="progress-bar" id="progressBar"></div>
+ 
+             <div class="question-block">
+                 <div class="question-text" id="questionText"></div>
+                 <div id="questionContent"></div>
+                 <div class="likert-labels" id="likertLabels" style="display:none;">
+                     <span>Совсем не про меня</span>
+                     <span>Это точно про меня</span>
+                 </div>
+             </div>
+ 
+             <div class="navigation">
+                 <button class="nav-btn" id="prevBtn" onclick="previousQuestion()" disabled>‹</button>
+                 <div class="question-counter">
+-                    <span id="currentQuestion">1</span> / <span id="totalQuestions">51</span>
++                    <span id="currentQuestion">1</span> / <span id="totalQuestions">53</span>
+                 </div>
+                 <button class="nav-btn" id="nextBtn" onclick="nextQuestion()" disabled>›</button>
+             </div>
+         </div>
+ 
+         <!-- SCREEN 3: RESULTS -->
+         <div class="screen results-screen" id="resultsScreen">
+             <div class="results-title">&#x1F3AF; Результаты теста</div>
+             <div id="resultsContainer"></div>
+             <div class="loading-message" id="loadingMessage" style="display:none;">⏳ Отправляю данные...</div>
+             <button class="btn-restart" onclick="restartQuiz()">Пройти заново</button>
+         </div>
+     </div>
+     <!-- POPUP -->
+     <div id="scorePopupOverlay" onclick="closeScorePopup()"
+         style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:999; align-items:center; justify-content:center;">
+ 
+         <div class="system-card" id="scorePopup" onclick="event.stopPropagation()">
+             <button class="system-card__close" onclick="closeScorePopup()"></button>
+ 
+             <h2 class="system-card__title" id="popupTitle"></h2>
+ 
+             <div class="system-card__divider"></div>
+ 
+             <p class="system-card__text" id="popupText1"></p>
+             <p class="system-card__text" id="popupText2"></p>
+         </div>
+ 
+     </div>
+ 
+     <script>
+         // ==================== DATA ====================
+         const CITY_NAME = (new URLSearchParams(window.location.search)).get('city')?.toLowerCase() || '';
+         const QUESTIONS = [
++            // БЛОК 0: ПРОФИЛЬ ПОЛЬЗОВАТЕЛЯ
++            {
++                id: 'q_pre1',
++                text: 'Ваш уровень опыта:',
++                variable: 'user_experience_level',
++                type: 'choice',
++                options: [
++                    { value: 'a', label: 'a. Начинающий (0 опыта).' },
++                    { value: 'b', label: 'b. Специалист (уже развиваюсь в выбранном направлении 1–3 года).' },
++                    { value: 'c', label: 'c. Эксперт (опытный профессионал в своей сфере от 3 лет).' }
++                ]
++            },
++            {
++                id: 'q_pre2',
++                text: 'Текущая (или прошлая) сфера деятельности:',
++                variable: 'user_activity_cluster',
++                type: 'choice',
++                options: [
++                    { value: 'a', label: 'a. Люди (Продажи, HR, сервис, обучение, медицина).' },
++                    { value: 'b', label: 'b. Данные (Финансы, юриспруденция, аналитика, администрирование).' },
++                    { value: 'c', label: 'c. Творчество (Маркетинг, дизайн, медиа, производство).' },
++                    { value: 'd', label: 'd. Управление (Руководители, предприниматели, топ-менеджмент).' }
++                ]
++            },
++
+             // БЛОК 1
+             { id: 'q1', text: 'Мне нравится решать логические головоломки и задачи на смекалку.', variable: 'Score_R', type: 'likert' },
+             { id: 'q2', text: 'Если дома что-то сломалось, я попробую починить это сам, прежде чем звать мастера.', variable: 'Score_P', type: 'likert' },
+             { id: 'q3', text: 'При покупке дорогой вещи я долго сравниваю характеристики и цены.', variable: 'Score_I', type: 'likert' },
+             { id: 'q4', text: 'Я часто замечаю, что сайт или приложение сделаны неудобно и некрасиво.', variable: 'Score_A', type: 'likert' },
+             { id: 'q5', text: 'Я умею объяснить сложную вещь простыми словами.', variable: 'Score_S', type: 'likert' },
+             { id: 'q6', text: 'Мне нравится организовывать мероприятия или встречи друзей.', variable: 'Score_E', type: 'likert' },
+             { id: 'q7', text: 'Меня раздражает беспорядок, я люблю, когда всё лежит на своих местах.', variable: 'Score_C', type: 'likert' },
+             { id: 'q8', text: 'Я люблю разбираться, как работают сложные механизмы изнутри.', variable: 'Score_R', type: 'likert' },
+             // БЛОК 2
+             { id: 'q9', text: 'Мне нравится собирать мебель или возиться с «железом» компьютера.', variable: 'Score_P', type: 'likert' },
+             { id: 'q10', text: 'Мне нравится смотреть расследования и искать логические нестыковки.', variable: 'Score_I', type: 'likert' },
+             { id: 'q11', text: 'Я постоянно придумываю идеи для своего бизнеса.', variable: 'Anc_EC', type: 'likert' },
+             { id: 'q12', text: 'Мне нравится красиво оформлять документы или презентации.', variable: 'Score_A', type: 'likert' },
+             { id: 'q13', text: 'Друзья часто приходят ко мне за советом.', variable: 'Score_S', type: 'likert' },
+             { id: 'q14', text: 'Мне нравится развиваться вглубь одной профессии, становясь уникальным мастером.', variable: 'Anc_TF', type: 'likert' },
+             { id: 'q15', text: 'Я не боюсь брать на себя ответственность за других людей.', variable: 'Score_E', type: 'likert' },
+             { id: 'q16', text: 'Я всегда сдерживаю обещания, даже если мне это неудобно.', variable: 'Score_Val', type: 'likert' },
+             { id: 'q17', text: 'Я внимателен к мелочам: замечу опечатку в тексте или ошибку в чеке.', variable: 'Score_C', type: 'likert' },
+             { id: 'q18', text: 'Для меня критически важно самому решать, когда и где мне работать.', variable: 'Anc_AU', type: 'likert' },
+             { id: 'q19', text: 'В школе мне скорее нравились точные науки, чем гуманитарные.', variable: 'Score_R', type: 'likert' },
+             { id: 'q20', text: 'Мне важно видеть конкретный, осязаемый результат своей работы.', variable: 'Score_P', type: 'likert' },
+             // БЛОК 3
+             { id: 'q21', text: 'Меня драйвит возможность отвечать за результаты работы команды.', variable: 'Anc_GM', type: 'likert' },
+             { id: 'q22', text: 'Я предпочту проверить факты, прежде чем поверить новости.', variable: 'Score_I', type: 'likert' },
+@@ -665,54 +690,54 @@
+             { id: 'q27', text: 'Мне важно чувствовать, что моя работа делает мир лучше.', variable: 'Anc_SV', type: 'likert' },
+             { id: 'q28', text: 'Мне спокойнее работать по четкому плану, чем импровизировать.', variable: 'Score_C', type: 'likert' },
+             { id: 'q29', text: 'Я никогда не откладываю важные дела на потом.', variable: 'Score_Val', type: 'likert' },
+             { id: 'q30', text: 'Мне сложно работать «на дядю», я хочу владеть прибылью своего труда.', variable: 'Anc_EC', type: 'likert' },
+             // БЛОК 4
+             { id: 'q31', text: 'Я могу долго искать решение задачи, перебирая варианты.', variable: 'Score_R', type: 'likert' },
+             { id: 'q32', text: 'Я теряю интерес к работе, если задачи становятся простыми и рутинными.', variable: 'Anc_CH', type: 'likert' },
+             { id: 'q33', text: 'Мне нравится настраивать технику и гаджеты под себя.', variable: 'Score_P', type: 'likert' },
+             { id: 'q34', text: 'Я работаю, чтобы жить. Хобби и семья для меня важнее карьеры.', variable: 'Anc_LS', type: 'likert' },
+             { id: 'q35', text: 'Я могу долго концентрироваться на одной сложной задаче.', variable: 'Score_I', type: 'likert' },
+             { id: 'q36', text: 'Я бы отказался от должности начальника, чтобы не бросать любимое дело (код/дизайн).', variable: 'Anc_TF', type: 'likert' },
+             { id: 'q37', text: 'Мне скучно делать всё строго по инструкции, хочется креатива.', variable: 'Score_A', type: 'likert' },
+             { id: 'q38', text: 'Я скорее уйду во фриланс, чем буду терпеть жесткий график и контроль.', variable: 'Anc_AU', type: 'likert' },
+             { id: 'q39', text: 'Я легко нахожу общий язык с незнакомыми людьми.', variable: 'Score_S', type: 'likert' },
+             { id: 'q40', text: 'Я умею убеждать людей и увлекать их своими идеями.', variable: 'Score_E', type: 'likert' },
+             // БЛОК 5
+             { id: 'q41', text: 'Я не готов рисковать стабильным доходом ради призрачных миллионов в стартапе.', variable: 'Anc_SE', type: 'likert' },
+             { id: 'q42', text: 'Я всегда записываю дела и веду списки.', variable: 'Score_C', type: 'likert' },
+             { id: 'q43', text: 'У меня совсем нет вредных привычек.', variable: 'Score_Val', type: 'likert' },
+             { id: 'q44', text: 'Я готов меньше заниматься «руками» ради того, чтобы управлять людьми.', variable: 'Anc_GM', type: 'likert' },
+             { id: 'q45', text: 'Я не смогу работать в компании, чьи ценности мне не близки, даже за большие деньги.', variable: 'Anc_SV', type: 'likert' },
+             { id: 'q46', text: 'Я предпочту рискованный сложный проект спокойной и скучной работе.', variable: 'Anc_CH', type: 'likert' },
+             { id: 'q47', text: 'Я откажусь от перспективного проекта, если это потребует постоянных переработок.', variable: 'Anc_LS', type: 'likert' },
+             { id: 'q48', text: 'Я всегда говорю только правду.', variable: 'Score_Val', type: 'likert' },
+ 
+-            // БЛОК 6: КОНТАКТНЫЕ ДАННЫЕ (вопросы 49-51)
+-            { id: 'q49', text: 'Как вас зовут?', variable: 'contact_name', name: 'name', type: 'input', placeholder: 'Введите ваше имя' },
+-            { id: 'q50', text: 'Ваш телефон', variable: 'contact_phone', name: 'phone', type: 'input', placeholder: '+7 (999) 999-99-99' },
+-            { id: 'q51', text: 'Ваш email', variable: 'contact_email', name: 'email', type: 'input', placeholder: 'your@email.com' }
++            // БЛОК 6: КОНТАКТНЫЕ ДАННЫЕ (финальные вопросы)
++            { id: 'q51', text: 'Как вас зовут?', variable: 'contact_name', name: 'name', type: 'input', placeholder: 'Введите ваше имя' },
++            { id: 'q52', text: 'Ваш телефон', variable: 'contact_phone', name: 'phone', type: 'input', placeholder: '+7 (999) 999-99-99' },
++            { id: 'q53', text: 'Ваш email', variable: 'contact_email', name: 'email', type: 'input', placeholder: 'your@email.com' }
+         ];
+ 
+         // === Вставить прямо после const QUESTIONS = [...] ===
+ 
+         /* Валидаторы */
+         function isValidName(name) {
+             if (!name) return false;
+             const s = name.trim();
+             // минимум 2 символа, только буквы (рус/лат), пробелы, дефис и апостроф
+             return s.length >= 2 && /^[A-Za-zА-Яа-яЁё \-']+$/.test(s);
+         }
+ 
+         function normalizePhone(value) {
+             if (!value) return '';
+             let digits = value.replace(/\D/g, '');
+             if (digits.startsWith('8')) digits = '7' + digits.slice(1);
+             // если ввели 10 цифр (без кода) — добавим 7
+             if (digits.length === 10) digits = '7' + digits;
+             return digits;
+         }
+ 
+         function isValidPhone(value) {
+             const d = normalizePhone(value);
+             // жёсткое требование: 11 цифр и начинается с 7 (Россия)
+             return d.length === 11 && d[0] === '7';
+@@ -807,120 +832,152 @@
+                 title: 'Творческий подход',
+                 text1: 'Умение синтезировать идеи и находить нестандартные выходы там, где буксуют привычные алгоритмы.',
+                 text2: 'Чем выше балл, тем эффективнее вы находите решения в тупиковых ситуациях, совмещая опыт из разных сфер для создания уникального продукта.',
+                 emoji: '🎨'
+             },
+             S: {
+                 title: 'Коммуникатор',
+                 text1: 'Навык эффективного обмена информацией и выстраивания рабочих отношений внутри и вне команды.',
+                 text2: 'Чем выше балл, тем лучше вы слышите коллег и доносите свои мысли, становясь надежным мостом между технической задачей и ее смыслом.',
+                 emoji: '💬'
+             },
+             E: {
+                 title: 'Организатор',
+                 text1: 'Способность управлять временем, фокусом и ресурсами для достижения поставленной цели.',
+                 text2: 'Чем выше балл, тем вы проактивнее и надежнее: вы четко планируете шаги, соблюдаете дедлайны и ведете процесс к финалу вопреки хаосу.',
+                 emoji: '🚀'
+             },
+             C: {
+                 title: 'Структурность',
+                 text1: 'Любовь к порядку, регламентам и четкости, исключающая фактор случайной ошибки.',
+                 text2: 'Чем выше балл, тем выше вы цените чистоту в процессах и документах, делая результат своей работы предсказуемым и понятным для коллег.',
+                 emoji: '📋'
+             }
+         };
+ 
++        const EXPERIENCE_INSIGHTS = {
++            a: 'Ваш приоритет — быстрая техническая адаптация. Не пытайтесь объять всё: сфокусируйтесь на базовом инструментарии и синтаксисе, которые необходимы для первых прикладных задач. Используйте свои сильные качества как "двигатель", чтобы быстрее пройти этап ученичества и выйти на создание реальных прототипов.',
++            b: 'Ваша цель — профессиональная стабилизация. На этом этапе важно перейти от простого исполнения к пониманию методологии и стандартов индустрии. Углубляйтесь в архитектуру процессов. Используйте свои "суперсилы" для оптимизации работы команды и повышения предсказуемости вашего личного результата.',
++            c: 'Ваш путь — стратегический транзит. Даже если вы осваиваете новые инструменты, ваша главная ценность — умение видеть бизнес-контекст. Не задерживайтесь на уровне простого исполнителя: фокусируйтесь на том, как ваши навыки помогут масштабировать продукт или управлять рисками. Ваш рост в IT лежит через интеграцию прошлого опыта в стратегию и принятие решений на уровне всей системы.'
++        };
++
++        const ACTIVITY_INSIGHTS = {
++            a: 'Ваш главный актив — понимание того, как люди принимают решения. В IT это база для Human-Centric подхода. Пока ИИ берет на себя написание кода, критически важной остается роль "переводчика" между потребностями человека и техническим решением. Ваш опыт в коммуникациях поможет быстрее освоиться в управлении продуктами или проектами, где эмпатия и умение договариваться значат не меньше, чем знание синтаксиса.<br><br>Обоснование: согласно отчету WEF Future of Jobs, социальные навыки остаются в топе самых устойчивых к автоматизации.',
++            b: 'Вы уже привыкли работать с правилами, цифрами или закономерностями. Эта дисциплина ума — прямой путь к архитектурному мышлению в IT. Для вас переход в новую сферу — это скорее изучение нового инструментария, чем смена образа мысли. Навыки декомпозиции сложных задач, которые вы наработали в аналитике или финансах, позволят вам быстрее разобраться в логике программирования или больших данных.<br><br>Обоснование: исследование McKinsey выделяет когнитивную логику как ключевой фактор успешного перехода в технологические роли.',
++            c: 'Ваш опыт в визуале или маркетинге — это развитый навык Product Discovery. Вы уже умеете видеть продукт глазами пользователя и понимаете, что заставляет его возвращаться. В IT-индустрии 2026 года, где конкуренция идет за внимание, этот навык становится определяющим. Вам будет проще реализовать себя во фронтенд-разработке или UX-дизайне, где важно чувствовать эстетику и психологию восприятия.<br><br>Обоснование: по данным Design Management Institute, компании с сильной экспертизой в дизайне показывают более устойчивый рост на рынке.',
++            d: 'Вы понимаете, как устроено дело и откуда приходят деньги. Это редкий и ценный взгляд для IT, где часто увлекаются процессом в ущерб результату. Ваше умение видеть картину целиком и брать ответственность за сроки поможет быстро найти себя в ролях, связывающих бизнес и разработку. Ваша сила — в способности направить технический талант команды на создание реальной прибыли.<br><br>Обоснование: исследование Gartner подчеркивает растущий спрос на "гибридных лидеров", понимающих и бизнес-модель, и возможности технологий.'
++        };
++
+         // ==================== STATE ====================
+         let currentQuestion = 0;
+         let answers = {};
+         let completed = {};
+         let attemptedNext = {};
+ 
+         // ==================== FUNCTIONS ====================
+         function startQuiz() {
+             showScreen('quiz');
+             renderProgress();
+             renderQuestion();
+         }
+ 
+         function restartQuiz() {
+             currentQuestion = 0;
+             answers = {};
+             completed = {};
+             attemptedNext = {};
+             showScreen('intro');
+         }
+ 
+         function showScreen(screenName) {
+             document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+             if (screenName === 'intro') {
+                 document.querySelector('.intro-screen').classList.add('active');
+             } else if (screenName === 'quiz') {
+                 document.querySelector('.quiz-screen').classList.add('active');
+             } else if (screenName === 'results') {
+                 document.querySelector('.results-screen').classList.add('active');
+             }
+         }
+ 
+         function renderProgress() {
+             const bar = document.getElementById('progressBar');
+             bar.innerHTML = '';
+-            for (let i = 0; i < 51; i++) {
++            for (let i = 0; i < QUESTIONS.length; i++) {
+                 const btn = document.createElement('div');
+                 btn.className = 'progress-btn';
+                 if (completed[i]) btn.classList.add('completed');
+                 if (i === currentQuestion) btn.classList.add('current');
+                 btn.textContent = i + 1;
+                 bar.appendChild(btn);
+             }
+         }
+ 
+         function renderQuestion() {
+             const q = QUESTIONS[currentQuestion];
+             document.getElementById('questionText').textContent = q.text;
+             document.getElementById('currentQuestion').textContent = currentQuestion + 1;
+             document.getElementById('totalQuestions').textContent = QUESTIONS.length;
+ 
+             const contentDiv = document.getElementById('questionContent');
+             const likertLabelsDiv = document.getElementById('likertLabels');
+             contentDiv.innerHTML = '';
+             let inputEl = null;
+ 
+             if (q.type === 'likert') {
+                 likertLabelsDiv.style.display = 'flex';
+                 const scale = document.createElement('div');
+                 scale.className = 'likert-scale';
+ 
+                 for (let i = 1; i <= 5; i++) {
+                     const btn = document.createElement('button');
+                     btn.className = 'answer-btn';
+                     btn.textContent = i;
+                     if (answers[currentQuestion] === i) btn.classList.add('active');
+                     btn.onclick = () => selectAnswer(i);
+                     scale.appendChild(btn);
+                 }
+                 contentDiv.appendChild(scale);
++            } else if (q.type === 'choice') {
++                likertLabelsDiv.style.display = 'none';
++                const scale = document.createElement('div');
++                scale.className = 'likert-scale';
++
++                q.options.forEach((option) => {
++                    const btn = document.createElement('button');
++                    btn.className = 'answer-btn';
++                    btn.style.width = '100%';
++                    btn.style.padding = '14px 16px';
++                    btn.style.lineHeight = '1.35';
++                    btn.style.fontSize = '14px';
++                    btn.style.textAlign = 'left';
++                    btn.textContent = option.label;
++                    if (answers[currentQuestion] === option.value) btn.classList.add('active');
++                    btn.onclick = () => selectAnswer(option.value);
++                    scale.appendChild(btn);
++                });
++                contentDiv.appendChild(scale);
+             } else if (q.type === 'input') {
+                 likertLabelsDiv.style.display = 'none';
+                 const inputDiv = document.createElement('div');
+                 inputDiv.className = 'input-field';
+ 
+                 const input = document.createElement('input');
+                 input.type = q.variable === 'contact_phone' ? 'tel' : (q.variable === 'contact_email' ? 'email' : 'text');
+                 input.placeholder = q.placeholder;
+                 input.value = answers[currentQuestion] || '';
+                 input.name = q.name || q.variable;
+                 inputEl = input;
+ 
+                 // error message
+                 const error = document.createElement('div');
+                 error.className = 'input-error';
+                 error.style.color = 'rgba(255,100,100,0.95)';
+                 error.style.fontSize = '13px';
+                 error.style.marginTop = '6px';
+                 error.textContent = '';
+ 
+                 // Автокомплит
+                 if (q.variable === 'contact_name') input.setAttribute('autocomplete', 'name');
+                 else if (q.variable === 'contact_phone') input.setAttribute('autocomplete', 'tel');
+                 else if (q.variable === 'contact_email') input.setAttribute('autocomplete', 'email');
+ 
+@@ -969,90 +1026,90 @@
+                         }
+                     } else {
+                         error.style.display = 'none';
+                     }
+                 });
+ 
+                 inputDiv.appendChild(input);
+                 inputDiv.appendChild(error);
+                 contentDiv.appendChild(inputDiv);
+                 input.focus();
+ 
+                 // Убедимся, что кнопка "далее" в правильном состоянии при рендере
+                 const hasAnswerNow = input.value.trim() !== '';
+                 document.getElementById('nextBtn').disabled = !hasAnswerNow;
+             }
+ 
+ 
+             // Запрет на переход назад
+             document.getElementById('prevBtn').disabled = currentQuestion === 0;
+ 
+             // Запрет на переход вперед без ответа
+             const hasAnswer = q.type === 'input' && inputEl
+                 ? inputEl.value.trim() !== ''
+                 : answers[currentQuestion] !== undefined && answers[currentQuestion] !== '';
+             document.getElementById('nextBtn').disabled = !hasAnswer;
+-            document.getElementById('nextBtn').textContent = currentQuestion === 50 ? '✓' : '›';
++            document.getElementById('nextBtn').textContent = currentQuestion === QUESTIONS.length - 1 ? '✓' : '›';
+         }
+ 
+         function selectAnswer(value) {
+             answers[currentQuestion] = value;
+             completed[currentQuestion] = true;
+             renderProgress();
+             renderQuestion();
+         }
+ 
+         function nextQuestion() {
+             const q = QUESTIONS[currentQuestion];
+             if (q.type === 'input') {
+                 const input = document.querySelector('#questionContent input');
+                 const error = document.querySelector('#questionContent .input-error');
+                 const val = input ? input.value : '';
+                 let valid = true;
+                 if (q.variable === 'contact_name') valid = isValidName(val);
+                 else if (q.variable === 'contact_phone') valid = isValidPhone(val);
+                 else if (q.variable === 'contact_email') valid = isValidEmail(val);
+ 
+                 if (!valid) {
+                     attemptedNext[currentQuestion] = true;
+                     if (error) {
+                         if (q.variable === 'contact_name') error.textContent = 'Введите корректное имя (только буквы, минимум 2 символа)';
+                         if (q.variable === 'contact_phone') error.textContent = 'Введите корректный телефон (например +7 (999) 999-99-99)';
+                         if (q.variable === 'contact_email') error.textContent = 'Введите корректный email';
+                     }
+                     return;
+                 }
+             }
+             const hasAnswer = answers[currentQuestion] !== undefined && answers[currentQuestion] !== '';
+             if (!hasAnswer) {
+                 alert('Пожалуйста, ответьте на вопрос перед тем как продолжить');
+                 return;
+             }
+-            if (currentQuestion < 50) {
++            if (currentQuestion < QUESTIONS.length - 1) {
+                 currentQuestion++;
+                 renderQuestion();
+-            } else if (currentQuestion === 50 && hasAnswer) {
++            } else if (currentQuestion === QUESTIONS.length - 1 && hasAnswer) {
+                 calculateResults();
+             }
+         }
+ 
+         function previousQuestion() {
+             if (currentQuestion > 0) {
+                 currentQuestion--;
+                 renderQuestion();
+             }
+         }
+ 
+         function openScorePopup(key) {
+             const data = SCORE_POPUPS[key];
+             if (!data) return;
+ 
+             document.getElementById('popupTitle').innerText = data.title;
+             document.getElementById('popupText1').innerText = data.text1;
+             document.getElementById('popupText2').innerText = data.text2;
+ 
+             const popup = document.getElementById('scorePopup');
+ 
+             // меняем emoji через ::before
+             popup.style.setProperty('--emoji', `"${data.emoji}"`);
+             popup.style.setProperty('position', 'relative');
+ 
+@@ -1167,142 +1224,160 @@
+                 .trim();
+         }
+ 
+         function getDecodedCRMValue(code) {
+             if (!code) return '';
+             if (CRM_CODE_TEXTS[code]) return CRM_CODE_TEXTS[code];
+ 
+             if (PROFILES[code]) {
+                 return `${code}: ${PROFILES[code].name}\n\n${toPlainText(PROFILES[code].desc)}`;
+             }
+ 
+             if (ANCHORS[code]) {
+                 return `${code}: ${ANCHORS[code].name}\n\n${toPlainText(ANCHORS[code].advice)}`;
+             }
+ 
+             return code;
+         }
+ 
+         function calculateResults() {
+             const scores = {
+                 Score_R: 0, Score_P: 0, Score_I: 0, Score_A: 0, Score_S: 0, Score_E: 0, Score_C: 0,
+                 Anc_EC: 0, Anc_TF: 0, Anc_GM: 0, Anc_CH: 0, Anc_AU: 0, Anc_SV: 0, Anc_SE: 0, Anc_LS: 0,
+                 Score_Val: 0
+             };
+ 
+-            QUESTIONS.slice(0, 48).forEach((q, idx) => {
++            QUESTIONS.forEach((q, idx) => {
++                if (q.type !== 'likert') return;
+                 if (answers[idx]) {
+                     scores[q.variable] += answers[idx];
+                 }
+             });
+ 
+             // Найти Leader и Vice
+             const riasec = { R: scores.Score_R, P: scores.Score_P, I: scores.Score_I, A: scores.Score_A, S: scores.Score_S, E: scores.Score_E, C: scores.Score_C };
+             const priority = ['R', 'P', 'I', 'A', 'E', 'S', 'C'];
+             const sorted = Object.entries(riasec).sort((a, b) => {
+                 if (b[1] !== a[1]) return b[1] - a[1];
+                 return priority.indexOf(a[0]) - priority.indexOf(b[0]);
+             });
+ 
+             const leader = sorted[0][0];
+             const vice = sorted[1][0];
+ 
+             // Найти Anchor
+             const anchors = { EC: scores.Anc_EC, TF: scores.Anc_TF, GM: scores.Anc_GM, CH: scores.Anc_CH, AU: scores.Anc_AU, SV: scores.Anc_SV, SE: scores.Anc_SE, LS: scores.Anc_LS };
+             const anchorPriority = ['EC', 'TF', 'GM', 'CH', 'AU', 'SV', 'SE', 'LS'];
+             const anchorSorted = Object.entries(anchors).sort((a, b) => {
+                 if (b[1] !== a[1]) return b[1] - a[1];
+                 return anchorPriority.indexOf(a[0]) - anchorPriority.indexOf(b[0]);
+             });
+ 
+             let anchor = anchorSorted[0][0];
+             if (anchorSorted[0][1] < 8) anchor = 'SE';
+ 
+             const warning = scores.Score_Val > 16;
+ 
+             // Собираем контактные данные
+             const userData = {
+-                name: answers[48] || '',
+-                phone: answers[49] || '',
+-                email: answers[50] || '',
++                name: answers[QUESTIONS.findIndex((q) => q.variable === 'contact_name')] || '',
++                phone: answers[QUESTIONS.findIndex((q) => q.variable === 'contact_phone')] || '',
++                email: answers[QUESTIONS.findIndex((q) => q.variable === 'contact_email')] || '',
++                user_experience_level: answers[QUESTIONS.findIndex((q) => q.variable === 'user_experience_level')] || '',
++                user_activity_cluster: answers[QUESTIONS.findIndex((q) => q.variable === 'user_activity_cluster')] || '',
+                 leader: leader,
+                 vice: vice,
+                 anchor: anchor,
+                 scores: riasec,
+                 city_name: CITY_NAME
+             };
+ 
+             const userDataCRM = {
+-                name: answers[48] || '',
+-                phone: answers[49] || '',
+-                email: answers[50] || '',
++                name: answers[QUESTIONS.findIndex((q) => q.variable === 'contact_name')] || '',
++                phone: answers[QUESTIONS.findIndex((q) => q.variable === 'contact_phone')] || '',
++                email: answers[QUESTIONS.findIndex((q) => q.variable === 'contact_email')] || '',
++                user_experience_level: answers[QUESTIONS.findIndex((q) => q.variable === 'user_experience_level')] || '',
++                user_activity_cluster: answers[QUESTIONS.findIndex((q) => q.variable === 'user_activity_cluster')] || '',
+                 leader: getDecodedCRMValue(leader),
+                 anchor: getDecodedCRMValue(anchor),
+                 city_name: CITY_NAME
+             };
+             fillAndSubmitTildaForm(userDataCRM);
+ 
+             displayResults({ leader, vice, anchor, scores: riasec, warning });
+             sendDataToGoogleSheets(userData, userDataCRM);
+         }
+ 
+         function displayResults(result) {
+             const container = document.getElementById('resultsContainer');
+             const dirs = DIRECTIONS[result.leader + '+' + result.vice] || DIRECTIONS['R+P'];
++            const expAnswer = answers[QUESTIONS.findIndex((q) => q.variable === 'user_experience_level')];
++            const activityAnswer = answers[QUESTIONS.findIndex((q) => q.variable === 'user_activity_cluster')];
+ 
+             let html = `
+                 <div class="result-card">
+                     <h3>&#x2728; Ваш тип: ${PROFILES[result.leader].name}</h3>
+                     <p>${PROFILES[result.leader].desc}</p>
+                 </div>
+ 
+                 <div class="result-card">
+                     <h3>&#x1F525; Дополнительный профиль: ${PROFILES[result.vice].name}</h3>
+                     <p>${PROFILES[result.vice].desc}</p>
+                 </div>
+ 
+                 <div class="result-card">
+                     <h3>&#x1F4A1; Ваша стратегия: ${ANCHORS[result.anchor].name}</h3>
+                     <p>${ANCHORS[result.anchor].advice}</p>
+                 </div>
+ 
+                 <div class="result-card">
+                     <h3>&#x1F680; Рекомендуемые направления</h3>
+                     <p>1. ${dirs.dir1}</p>
+                     <p>2. ${dirs.dir2}</p>
+                 </div>
+ 
++                ${expAnswer && EXPERIENCE_INSIGHTS[expAnswer] ? `
++                <div class="result-card">
++                    <h3>&#x1F9ED; Вектор роста по вашему уровню опыта</h3>
++                    <p>${EXPERIENCE_INSIGHTS[expAnswer]}</p>
++                </div>` : ''}
++
+                 <div class="result-skills">
+                     <h3>&#x1F4CA; Ваши компетенции</h3>
+                     </div>
+ 
+                 <div class="scores-grid">
+                     ${['R', 'P', 'I', 'A', 'S', 'E', 'C'].map((key, idx) => {
+                 const labels = ['Системное мышление', 'Практический подход', 'Исследователь', 'Творческий подход', 'Коммуникатор', 'Организатор', 'Структурность'];
+                 return `<div class="score-item" onclick="openScorePopup('${key}')" style="cursor:pointer;"><div class="score-label">${labels[idx]}</div><div class="score-value">${result.scores[key]}</div></div>`;
+             }).join('')}
+                 </div>
++                ${activityAnswer && ACTIVITY_INSIGHTS[activityAnswer] ? `
++                <div class="result-card">
++                    <h3>&#x1F4CC; Пояснение по вашей сфере деятельности</h3>
++                    <p>${ACTIVITY_INSIGHTS[activityAnswer]}</p>
++                </div>` : ''}
+             `;
+ 
+             if (result.warning) {
+                 html += `<div class="result-card validation"><h3>⚠️ Внимание</h3><p>Результат может быть неточным из-за высокой социальной желательности ответов.</p></div>`;
+             }
+ 
+             container.innerHTML = html;
+             showScreen('results');
+         }
+ 
+         function createOrGetHiddenCRMForm() {
+             let form = document.getElementById('quizCRMHiddenForm');
+             if (!form) {
+                 form = document.createElement('form');
+                 form.id = 'quizCRMHiddenForm';
+                 form.style.display = 'none';
+                 document.body.appendChild(form);
+             }
+             return form;
+         }
+ 
+         function updateHiddenCRMForm(userDataCRM) {
+             const form = createOrGetHiddenCRMForm();
+             form.innerHTML = '';
+ 
+@@ -1375,26 +1450,26 @@
+                     input.value = data[key] || "";
+ 
+                     input.dispatchEvent(new Event("input", { bubbles: true }));
+                     input.dispatchEvent(new Event("change", { bubbles: true }));
+                 }
+             });
+ 
+             const submitBtn = form.querySelector(".t-submit");
+ 
+             if (submitBtn) {
+                 submitBtn.click(); // ✅ Tilda сама отправит AJAX-ом
+             }
+         }
+ 
+         document.addEventListener('tilda:form:submit', function (e) {
+             const form = e.target;
+ 
+             if (form && form.id === 'form2059582801') {
+                 const successBox = document.querySelector('.t-form__successbox');
+                 if (successBox) successBox.style.display = 'none';
+             }
+         });
+     </script>
+ </body>
+ 
+-</html>
+\ No newline at end of file
++</html>
